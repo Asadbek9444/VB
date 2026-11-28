@@ -1047,9 +1047,173 @@
     color: var(--amber);
     font-weight: 700;
   }
+
+  /* ===== ПРИВЕТСТВЕННЫЙ ЭКРАН (автор) ===== */
+  #welcomeOverlay {
+    position: fixed; inset: 0; z-index: 1000;
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+    background: rgba(8, 12, 22, 0.72);
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+    animation: welcomeFade 0.35s ease both;
+  }
+  #welcomeOverlay.closing { animation: welcomeOut 0.28s ease both; pointer-events: none; }
+  .welcome-card {
+    width: 100%; max-width: 460px; text-align: center;
+    background: var(--bg-card); color: var(--text);
+    border: 1px solid var(--border); border-radius: calc(var(--radius) + 6px);
+    box-shadow: 0 24px 60px -12px rgba(0,0,0,0.55);
+    padding: 34px 28px 26px;
+    animation: welcomeRise 0.45s cubic-bezier(.2,.8,.2,1) both;
+  }
+  .welcome-icon {
+    width: 58px; height: 58px; margin: 0 auto 16px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px; border-radius: 50%;
+    background: var(--primary-soft); border: 1px solid var(--primary);
+  }
+  .welcome-hi { font-size: 15px; color: var(--text-muted); margin-bottom: 4px; }
+  .welcome-name { font-size: 24px; font-weight: 800; letter-spacing: 0.2px; line-height: 1.25; margin-bottom: 14px; }
+  .welcome-text { font-size: 15px; line-height: 1.6; color: var(--text-muted); margin: 0 0 22px; }
+  .welcome-btn {
+    width: 100%; padding: 13px 18px; font-size: 16px; font-weight: 700; cursor: pointer;
+    color: #fff; background: var(--primary); border: none; border-radius: var(--radius);
+    transition: background 0.15s, transform 0.1s;
+  }
+  .welcome-btn:hover { background: var(--primary-hover); }
+  .welcome-btn:active { transform: scale(0.98); }
+  .welcome-foot { margin-top: 12px; font-size: 12px; color: var(--text-muted); opacity: 0.8; }
+  @keyframes welcomeFade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes welcomeOut  { from { opacity: 1; } to { opacity: 0; } }
+  @keyframes welcomeRise { from { opacity: 0; transform: translateY(14px) scale(0.97); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    #welcomeOverlay, #welcomeOverlay.closing, .welcome-card { animation: none; }
+  }
+
+  /* --- экран 2: список функций --- */
+  .welcome-card-guide { max-width: 560px; text-align: left; padding: 24px 22px 18px; display: flex; flex-direction: column; max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px); }
+  .welcome-card-guide.hidden { display: none; }
+  .guide-title { font-size: 20px; font-weight: 800; margin-bottom: 12px; text-align: center; }
+  .guide-scroll { overflow-y: auto; -webkit-overflow-scrolling: touch; padding-right: 6px; margin: 0 -2px 14px 0; flex: 1 1 auto; min-height: 0; }
+  .guide-group { margin-bottom: 14px; padding: 12px 14px; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius); }
+  .guide-h { font-size: 15px; font-weight: 800; margin-bottom: 6px; }
+  .guide-group ul { margin: 0; padding-left: 18px; }
+  .guide-group li { font-size: 13.5px; line-height: 1.5; color: var(--text-muted); margin-bottom: 5px; }
+  .guide-group li b { color: var(--text); font-weight: 700; }
+  .guide-actions { display: flex; gap: 10px; flex: 0 0 auto; }
+  .guide-actions .welcome-btn { width: auto; flex: 1 1 auto; }
+  .guide-actions .welcome-btn-sec { flex: 0 0 auto; padding-left: 16px; padding-right: 16px; }
+  .welcome-btn-sec { background: var(--bg-elevated); color: var(--text); border: 1px solid var(--border); }
+  .welcome-btn-sec:hover { background: var(--primary-soft); }
+  #welcomeStep1.hidden { display: none; }
+  @media (max-width: 480px) { .guide-actions { flex-direction: column-reverse; } .guide-actions .welcome-btn-sec { flex: 1 1 auto; } }
 </style>
 </head>
 <body>
+<div id="welcomeOverlay" role="dialog" aria-modal="true" aria-labelledby="welcomeName">
+  <!-- ЭКРАН 1: знакомство -->
+  <div class="welcome-card" id="welcomeStep1">
+    <div class="welcome-icon">🩺</div>
+    <div class="welcome-hi">Привет! Меня зовут</div>
+    <div class="welcome-name" id="welcomeName">Исматов Асадбек</div>
+    <p class="welcome-text">Я составил для вас эту программу, чтобы вам было легко и комфортно выучить тесты по внутренним болезням и спокойно пройти деканатский тест.</p>
+    <button class="welcome-btn" id="welcomeNextBtn" type="button">Далее: что умеет программа →</button>
+  </div>
+
+  <!-- ЭКРАН 2: функции -->
+  <div class="welcome-card welcome-card-guide hidden" id="welcomeStep2">
+    <div class="guide-title">Что умеет программа</div>
+    <div class="guide-scroll" id="guideScroll">
+
+      <div class="guide-group">
+        <div class="guide-h">🎨 Темы оформления</div>
+        <ul>
+          <li><b>🌑 Тёмная</b> и <b>☀️ Светлая</b> — переключатель сверху, выбирай что глазам удобнее.</li>
+          <li><b>🎓 Экзамен</b> — вид теста как в Moodle: таймер, панель навигации по вопросам и кнопка «Закончить попытку».</li>
+        </ul>
+      </div>
+
+      <div class="guide-group">
+        <div class="guide-h">⚡ Как начать тест</div>
+        <ul>
+          <li><b>50 случайных</b> — 15 ситуационных + 35 тестовых. Вопросы не повторяются, пока не пройден весь круг. Идёт таймер на 40 минут; затраченное время попадает в рейтинг «Топ время».</li>
+          <li><b>100 случайных</b> и <b>Только нерешённые</b> — для длинной тренировки.</li>
+          <li><b>Темы 1–18</b> — можно пройти тему целиком. Фильтр сверху отбирает вопросы по теме и типу: ситуационные или тестовые.</li>
+          <li><b>Режим выбора</b> — отметь галочками сразу несколько тем и нажми «Начать выбранные темы». Кнопка сверху включает и выключает его.</li>
+        </ul>
+      </div>
+
+      <div class="guide-group">
+        <div class="guide-h">🔁 Работа над ошибками</div>
+        <ul>
+          <li><b>Повторять ошибки в тесте</b> — неверно решённый вопрос возвращается в этот же тест, пока не ответишь правильно.</li>
+          <li><b>Кнопка «Ошибки (число)»</b> — отдельный тест только из вопросов, где у тебя сейчас ошибка.</li>
+          <li><b>«Разобрать ошибки сессии»</b> — после теста повторить только то, где ошибся.</li>
+        </ul>
+      </div>
+
+      <div class="guide-group">
+        <div class="guide-h">🔒 Порядок и перемешивание</div>
+        <ul>
+          <li><b>Блокировать темы по порядку</b> — темы 2–18 закрыты, пока полностью не пройдёшь предыдущую.</li>
+          <li><b>Перемешать вопросы / варианты</b> — каждый раз новый порядок, чтобы не запоминать позицию ответа.</li>
+        </ul>
+      </div>
+
+      <div class="guide-group">
+        <div class="guide-h">🧭 Удобство</div>
+        <ul>
+          <li><b>Режим отображения</b> — «По одному» вопросу или «Лента» (все вопросы сразу).</li>
+          <li><b>⌨ Клавиши ПК</b> — ответ цифрами 1–5, <b>Enter</b> — следующий вопрос.</li>
+          <li><b>Автосохранение</b> — прогресс хранится в браузере. Незавершённый тест можно продолжить кнопкой «Продолжить с места остановки».</li>
+          <li><b>Экспорт / Импорт</b> — резервная копия прогресса в файл, чтобы перенести на другое устройство. <b>Сброс</b> стирает весь прогресс.</li>
+          <li><b>🏆 Общий рейтинг</b> — по баллам и по времени на 50 вопросов. Чтобы участвовать, введи своё имя.</li>
+        </ul>
+      </div>
+
+    </div>
+    <div class="guide-actions">
+      <button class="welcome-btn welcome-btn-sec" id="welcomeBackBtn" type="button">← Назад</button>
+      <button class="welcome-btn" id="welcomeStartBtn" type="button">Я всё изучил, начать решать тест</button>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var ov = document.getElementById('welcomeOverlay');
+  if (!ov) return;
+  var s1 = document.getElementById('welcomeStep1');
+  var s2 = document.getElementById('welcomeStep2');
+  var done = false, step = 1;
+  function show(n) {
+    step = n;
+    s1.classList.toggle('hidden', n !== 1);
+    s2.classList.toggle('hidden', n !== 2);
+    var sc = document.getElementById('guideScroll'); if (sc) sc.scrollTop = 0;
+    document.getElementById(n === 1 ? 'welcomeNextBtn' : 'welcomeStartBtn').focus();
+  }
+  function closeWelcome() {
+    if (done) return; done = true;
+    document.removeEventListener('keydown', onKey, true);
+    ov.classList.add('closing');
+    setTimeout(function () { if (ov.parentNode) ov.parentNode.removeChild(ov); }, 300);
+  }
+  function onKey(e) {
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeWelcome(); return; }
+    if (e.key === 'Enter') {
+      e.preventDefault(); e.stopPropagation();
+      if (step === 1) show(2); else closeWelcome();
+      return;
+    }
+    e.stopPropagation(); // горячие клавиши теста не должны срабатывать под окном
+  }
+  document.addEventListener('keydown', onKey, true);
+  document.getElementById('welcomeNextBtn').addEventListener('click', function () { show(2); });
+  document.getElementById('welcomeBackBtn').addEventListener('click', function () { show(1); });
+  document.getElementById('welcomeStartBtn').addEventListener('click', closeWelcome);
+  show(1);
+})();
+</script>
 <div class="container">
   <header class="topbar">
     <div class="brand" onclick="goHome()">
@@ -1403,7 +1567,7 @@ function startExamTimer(questionCount, initialElapsedSec, initialRemainingSec) {
   const defaultTotal = Math.max(600, Math.round((questionCount || 50) * 48));
   sessionElapsedSeconds = typeof initialElapsedSec === 'number' && initialElapsedSec >= 0 ? initialElapsedSec : 0;
   examRemainingSeconds = typeof initialRemainingSec === 'number' && initialRemainingSec >= 0
-    ? initialRemainingSeconds
+    ? initialRemainingSec
     : Math.max(0, defaultTotal - sessionElapsedSeconds);
 
   timerLastTickMs = Date.now();
@@ -2831,7 +2995,7 @@ async function syncPlayer() {
 
 function lbSaveName() {
   const input = document.getElementById('lbNameInput');
-  const name = (input.value || '').replace(/[ -]/g, '').trim().slice(0, 24);
+  const name = (input.value || '').replace(/[\x00-\x1f]/g, '').trim().slice(0, 24);
   if (!name) { input.focus(); return; }
   player.name = name;
   savePlayer();
@@ -2841,7 +3005,7 @@ function lbSaveName() {
 function lbChangeName() {
   const name = prompt('Новое имя в рейтинге:', player.name);
   if (name === null) return;
-  const clean = name.replace(/[ -]/g, '').trim().slice(0, 24);
+  const clean = name.replace(/[\x00-\x1f]/g, '').trim().slice(0, 24);
   if (!clean) return;
   player.name = clean;
   savePlayer();
